@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5c3d2e">
+<title>LEAD Keeper</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5ebe0;--bg2:#fefaf6;--wood:#5c3d2e;--wood2:#8b6914;--wood3:#a0522d;
+  --cream:#fff8f0;--latte:#d4a574;--mocha:#6f4e37;--espresso:#3c2415;
+  --mint:#5a9e64;--mint2:#7fb685;--rose:#c0616e;--rose2:#d4838f;
+  --honey:#c89e1e;--honey2:#e6b422;--sky:#5a8aaa;--sky2:#7ca8c6;
+  --text:#3c2415;--text2:#6f4e37;--text3:#a08060;
+  --card:rgba(255,252,247,0.95);--card2:rgba(212,165,116,0.15);
+  --r:16px;--r2:12px;
+  --shadow:0 2px 12px rgba(92,61,46,0.08)
+}
+body{
+  font-family:'Hiragino Maru Gothic ProN','Rounded Mplus 1c',-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;
+  padding-bottom:80px;-webkit-font-smoothing:antialiased
+}
+body.no-scroll{overflow:hidden}
+
+/* ---- Header ---- */
+.hd{background:linear-gradient(135deg,var(--wood),var(--mocha));color:#fff;padding:16px 20px 14px;position:sticky;top:0;z-index:90;box-shadow:0 3px 15px rgba(60,36,21,0.2)}
+.hd-top{display:flex;align-items:center;justify-content:space-between}
+.hd-title{font-size:17px;font-weight:700;letter-spacing:.5px}
+.hd-sub{font-size:11px;opacity:.65;margin-top:2px}
+.odo-row{display:flex;align-items:center;gap:10px;margin-top:10px;background:rgba(255,255,255,0.12);border-radius:var(--r2);padding:10px 14px}
+.odo-label{font-size:10px;opacity:.65}
+.odo-val{font-size:22px;font-weight:800;letter-spacing:1px}
+.odo-unit{font-size:12px;opacity:.7;margin-left:2px}
+.odo-btn{margin-left:auto;background:rgba(255,255,255,0.2);border:none;color:#fff;padding:8px 14px;border-radius:20px;font-size:12px;cursor:pointer;font-weight:600}
+.odo-btn:active{opacity:.7}
+
+/* ---- Bottom Tabs ---- */
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:90;background:var(--cream);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(92,61,46,0.08);border-top:1px solid rgba(212,165,116,0.2)}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--text3);cursor:pointer;padding:4px 0;background:none;border:none;transition:.2s}
+.tab-btn .tab-icon{font-size:22px}
+.tab-btn.active{color:var(--wood);font-weight:700}
+
+/* ---- Pages ---- */
+.page{display:none;padding:14px 16px;animation:fadeIn .2s ease}.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---- Record Buttons ---- */
+.rec-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.rec-btn{background:var(--card);border:2px solid transparent;border-radius:var(--r);padding:20px 10px;text-align:center;cursor:pointer;transition:.15s;box-shadow:var(--shadow);min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.rec-btn:active{transform:scale(.96);opacity:.85}
+.rec-btn:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
+.rec-btn .rec-icon{font-size:32px;display:block}
+.rec-btn .rec-label{font-size:13px;font-weight:700;color:var(--text2)}
+.rec-btn.c-fuel{border-color:rgba(90,158,100,0.35)}
+.rec-btn.c-maint{border-color:rgba(90,138,170,0.35)}
+.rec-btn.c-other{border-color:rgba(200,158,30,0.35)}
+
+/* ---- Maint Alert ---- */
+.mint-alert{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 10px;margin-bottom:14px;border-left:4px solid var(--honey)}
+.mint-alert.has-over{border-left-color:var(--rose)}
+.mint-alert-title{font-size:11px;font-weight:700;color:var(--text3);padding:2px 8px 4px;letter-spacing:.5px}
+.ma-row{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:none;padding:9px 8px;border-radius:var(--r2);cursor:pointer;font-size:13px;transition:.15s}
+.ma-row:active{background:var(--card2)}
+.ma-name{font-weight:700;color:var(--text2)}
+.ma-due{font-size:12px;font-weight:800}
+.ma-soon .ma-due{color:var(--honey)}
+.ma-over .ma-due{color:var(--rose)}
+
+/* ---- Maint Interval Settings ---- */
+.mint-row{padding:10px 2px;border-bottom:1px solid rgba(212,165,116,0.2)}
+.mint-row:last-child{border-bottom:none}
+.mint-name{font-size:13px;font-weight:700;color:var(--text2);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mint-last{font-size:10px;color:var(--text3);font-weight:400;white-space:nowrap}
+.mint-inputs{display:flex;align-items:center;gap:5px;margin-top:7px}
+.mint-in{width:72px;padding:7px 8px;border:1.5px solid rgba(212,165,116,0.4);border-radius:8px;font-size:13px;background:var(--bg2);text-align:right;color:var(--text)}
+.mint-in:focus{outline:none;border-color:var(--wood)}
+.mint-unit{font-size:11px;color:var(--text3);margin-right:10px}
+.mint-hint{font-size:11px;color:var(--text3);line-height:1.6;margin-top:10px}
+
+/* ---- Trend Note ---- */
+.trend-note{font-size:12px;line-height:1.7;padding:10px 12px;border-radius:var(--r2);margin-top:10px}
+.tn-warn{background:rgba(192,97,110,0.1);color:var(--rose)}
+.tn-good{background:rgba(90,158,100,0.1);color:var(--mint)}
+
+/* ---- Filter ---- */
+.filter-bar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.filter-bar select{padding:8px 12px;background:var(--cream);border:1.5px solid rgba(212,165,116,0.3);border-radius:20px;font-size:12px;color:var(--text2);outline:none;flex-shrink:0}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filter-chip{padding:7px 14px;background:var(--cream);border:1.5px solid rgba(212,165,116,0.25);border-radius:20px;font-size:11px;cursor:pointer;user-select:none;transition:.15s;font-weight:500}
+.filter-chip.active{border-color:var(--wood);background:rgba(92,61,46,0.08);color:var(--wood);font-weight:700}
+
+/* ---- Log ---- */
+.log-month{font-size:13px;font-weight:700;color:var(--text2);margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.log-total{color:var(--wood3);font-size:13px}
+.log-item{display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--card);border-radius:var(--r2);margin-bottom:6px;cursor:pointer;box-shadow:0 1px 6px rgba(92,61,46,0.05);border:1px solid rgba(212,165,116,0.1);transition:.1s}
+.log-item:active{background:var(--card2)}
+.log-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.log-icon.c-fuel{background:rgba(90,158,100,0.15)}
+.log-icon.c-maint{background:rgba(90,138,170,0.15)}
+.log-icon.c-other{background:rgba(200,158,30,0.15)}
+.log-body{flex:1;min-width:0}
+.log-top{display:flex;justify-content:space-between;align-items:center}
+.log-name{font-size:13px;font-weight:600}
+.log-amount{font-size:14px;font-weight:800;color:var(--wood3)}
+.log-detail{font-size:11px;color:var(--text3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- Modal ---- */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(60,36,21,0.45);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-width:500px;max-height:90vh;max-height:90dvh;overflow-y:auto;padding:16px 20px calc(20px + env(safe-area-inset-bottom));animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.modal-handle{width:36px;height:4px;background:var(--latte);border-radius:2px;margin:0 auto 14px;opacity:.4}
+.modal-title{font-size:17px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* ---- Form ---- */
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:600;display:flex;align-items:center;gap:4px}
+.form-label .optional{font-size:9px;background:var(--card2);padding:1px 6px;border-radius:6px;color:var(--text3);font-weight:400}
+.form-input{width:100%;padding:12px 14px;background:var(--cream);border:1.5px solid rgba(212,165,116,0.3);border-radius:var(--r2);color:var(--text);font-size:16px;outline:none;color-scheme:light}
+.form-input:focus{border-color:var(--latte)}
+.form-input::placeholder{color:var(--text3);font-size:14px}
+.form-hint{font-size:11px;color:var(--text3);margin-top:3px}
+.form-hint.error{color:var(--rose)}
+.form-row{display:flex;gap:10px}
+.form-row .form-group{flex:1}
+
+/* ---- Toggle ---- */
+.toggle-group{display:flex;border-radius:var(--r2);overflow:hidden;border:1.5px solid rgba(212,165,116,0.2)}
+.toggle-btn{flex:1;padding:11px;text-align:center;font-size:13px;font-weight:600;background:var(--cream);color:var(--text3);cursor:pointer;border:none;transition:.15s}
+.toggle-btn.active{background:var(--mint);color:#fff}
+
+/* ---- Check items ---- */
+.check-list{display:flex;flex-wrap:wrap;gap:8px}
+.check-item{padding:10px 14px;background:var(--cream);border:1.5px solid rgba(212,165,116,0.25);border-radius:20px;font-size:12px;cursor:pointer;user-select:none;transition:.15s;font-weight:500}
+.check-item.active{border-color:var(--sky);background:rgba(90,138,170,0.12);color:var(--sky);font-weight:700}
+
+/* ---- Tag list ---- */
+.tag-list{display:flex;flex-wrap:wrap;gap:6px}
+.tag-item{padding:9px 14px;background:var(--cream);border:1.5px solid rgba(212,165,116,0.25);border-radius:20px;font-size:12px;cursor:pointer;transition:.15s;font-weight:500}
+.tag-item.active{border-color:var(--honey);background:rgba(200,158,30,0.12);color:var(--honey);font-weight:700}
+
+/* ---- Buttons ---- */
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--wood),var(--mocha));border:none;border-radius:var(--r2);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}
+.btn-primary:active{opacity:.85;transform:scale(.98)}
+.btn-primary:disabled{opacity:.4;pointer-events:none}
+.btn-secondary{width:100%;padding:12px;background:var(--card2);border:none;border-radius:var(--r2);color:var(--text2);font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn-danger{width:100%;padding:12px;background:rgba(192,97,110,0.1);border:1.5px solid var(--rose);border-radius:var(--r2);color:var(--rose);font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn-edit{width:100%;padding:12px;background:rgba(90,138,170,0.1);border:1.5px solid var(--sky);border-radius:var(--r2);color:var(--sky);font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+
+/* ---- Fuel Preview ---- */
+.fuel-preview{background:rgba(90,158,100,0.06);border:1px solid rgba(90,158,100,0.2);border-radius:var(--r2);padding:12px;margin-top:10px}
+.fp-row{display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px}
+.fp-label{color:var(--text2)}
+.fp-value{font-weight:700}
+.fp-value.good{color:var(--mint)}.fp-value.warn{color:var(--honey)}.fp-value.bad{color:var(--rose)}
+
+/* ---- Summary ---- */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.summary-card{background:var(--card);border-radius:var(--r2);padding:16px 12px;text-align:center;box-shadow:var(--shadow);border:1px solid rgba(212,165,116,0.1)}
+.sc-icon{font-size:20px}.sc-value{font-size:22px;font-weight:800;margin:4px 0}.sc-label{font-size:10px;color:var(--text3)}
+.summary-tabs{display:flex;margin-bottom:14px;background:var(--card);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow)}
+.summary-tab{flex:1;padding:10px;text-align:center;font-size:12px;font-weight:600;color:var(--text3);cursor:pointer;border:none;background:none;transition:.15s}
+.summary-tab.active{background:var(--wood);color:#fff}
+
+/* ---- Bar chart ---- */
+.bar-chart .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar-label{font-size:12px;width:60px;flex-shrink:0}
+.bar-track{flex:1;height:18px;background:var(--card2);border-radius:9px;overflow:hidden}
+.bar-fill{height:100%;border-radius:9px;transition:width .4s}
+.bar-value{font-size:12px;font-weight:700;width:80px;text-align:right;flex-shrink:0}
+.bar-fill.c-fuel{background:linear-gradient(90deg,var(--mint2),var(--mint))}
+.bar-fill.c-maint{background:linear-gradient(90deg,var(--sky2),var(--sky))}
+.bar-fill.c-other{background:linear-gradient(90deg,var(--honey2),var(--honey))}
+
+/* ---- Mini chart ---- */
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:80px;padding-top:6px}
+.mini-bar{flex:1;border-radius:4px 4px 0 0;min-height:4px;position:relative;transition:.4s}
+.mini-label{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text3);white-space:nowrap}
+.mini-val{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text2);white-space:nowrap;font-weight:600}
+
+/* ---- Card ---- */
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid rgba(212,165,116,0.12)}
+.card-title{font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* ---- Detail row ---- */
+.detail-row{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px}
+.dr-label{color:var(--text2)}.dr-value{text-align:right;max-width:60%;word-break:break-all;font-weight:500}
+
+/* ---- Settings ---- */
+.setting-item{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--card);border-radius:var(--r2);margin-bottom:6px;cursor:pointer;transition:.1s;box-shadow:0 1px 4px rgba(92,61,46,0.04);border:none;width:100%;text-align:left;font-family:inherit;color:var(--text);font-size:14px}
+.setting-item:active{opacity:.8}
+.setting-item:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
+.si-left{display:flex;align-items:center;gap:10px}
+.si-icon{font-size:20px}.si-text{font-size:14px}
+.si-arrow{color:var(--text3);font-size:16px}
+
+/* ---- Empty ---- */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:48px;margin-bottom:10px}
+.empty-text{font-size:14px;line-height:1.7}
+
+/* ---- Toast ---- */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--mint);color:#fff;padding:12px 24px;border-radius:28px;font-size:14px;font-weight:600;z-index:300;transition:.3s;box-shadow:0 4px 16px rgba(0,0,0,0.15);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.is-error{background:var(--rose)}
+
+/* ---- Confirm ---- */
+.confirm-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(60,36,21,0.45);z-index:300;display:none;align-items:center;justify-content:center}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:var(--bg2);border-radius:var(--r);padding:24px;margin:20px;max-width:320px;text-align:center;box-shadow:var(--shadow)}
+.cf-title{font-size:16px;font-weight:700;margin-bottom:8px}
+.cf-text{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6;white-space:pre-line}
+.cf-buttons{display:flex;gap:10px}
+.cf-btn{flex:1;padding:12px;border:none;border-radius:var(--r2);font-size:14px;font-weight:600;cursor:pointer}
+.cf-cancel{background:var(--card2);color:var(--text2)}
+.cf-ok{background:var(--wood);color:#fff}
+.cf-danger{background:var(--rose);color:#fff}
+
+/* ---- Setup ---- */
+.setup-page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:32px 24px;max-width:440px;margin:0 auto}
+.setup-icon{font-size:64px;text-align:center;margin-bottom:16px}
+.setup-title{font-size:24px;font-weight:800;text-align:center;margin-bottom:8px;color:var(--wood)}
+.setup-desc{font-size:14px;color:var(--text2);text-align:center;margin-bottom:28px;line-height:1.7}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--latte);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast" role="alert"></div>
+
+<div id="confirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true">
+  <div class="confirm-box">
+    <div class="cf-title" id="cfTitle"></div>
+    <div class="cf-text" id="cfText"></div>
+    <div class="cf-buttons">
+      <button type="button" class="cf-btn cf-cancel" id="cfCancelBtn">キャンセル</button>
+      <button type="button" class="cf-btn cf-ok" id="cfOkBtn">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="setupPage" style="display:none">
+  <div class="setup-page">
+    <div class="setup-icon">🛵</div>
+    <div class="setup-title">LEAD Keeper</div>
+    <div class="setup-desc">Honda LEAD 125の<br>給油・整備・出費を<br>かんたんに記録するアプリです</div>
+    <div class="form-group">
+      <div class="form-label">年式</div>
+      <input type="number" class="form-input" id="setupYear" value="2019" inputmode="numeric" min="2013" max="2030">
+    </div>
+    <div class="form-group">
+      <div class="form-label">現在の走行距離（km）</div>
+      <input type="number" class="form-input" id="setupOdo" placeholder="例: 6000" inputmode="numeric" min="0">
+    </div>
+    <button type="button" class="btn-primary" id="setupBtn">はじめる</button>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div class="hd">
+    <div class="hd-top">
+      <div>
+        <div class="hd-title">🛵 LEAD Keeper</div>
+        <div class="hd-sub" id="headerSub"></div>
+      </div>
+    </div>
+    <div class="odo-row">
+      <div>
+        <div class="odo-label">現在の走行距離</div>
+        <div><span class="odo-val" id="odoValue">0</span><span class="odo-unit">km</span></div>
+      </div>
+      <button type="button" class="odo-btn" id="odoBtnOpen">更新</button>
+    </div>
+  </div>
+
+  <div id="pageRecord" class="page active">
+    <div id="maintAlert"></div>
+    <div class="rec-grid">
+      <button type="button" class="rec-btn c-fuel" id="btnFuel"><span class="rec-icon">⛽</span><span class="rec-label">給油</span></button>
+      <button type="button" class="rec-btn c-maint" id="btnMaint"><span class="rec-icon">🔧</span><span class="rec-label">整備</span></button>
+      <button type="button" class="rec-btn c-other" id="btnOther"><span class="rec-icon">🧾</span><span class="rec-label">その他</span></button>
+    </div>
+    <div id="filterArea"></div>
+    <div id="logList"></div>
+  </div>
+
+  <div id="pageSummary" class="page">
+    <div id="summaryDash"></div>
+    <div class="summary-tabs" role="tablist">
+      <button type="button" class="summary-tab active" role="tab" id="stOverview">概要</button>
+      <button type="button" class="summary-tab" role="tab" id="stFuel">燃費</button>
+      <button type="button" class="summary-tab" role="tab" id="stMonthly">月別</button>
+      <button type="button" class="summary-tab" role="tab" id="stYearly">年別</button>
+    </div>
+    <div id="summaryContent" role="tabpanel"></div>
+  </div>
+
+  <div id="pageSettings" class="page">
+    <div class="card">
+      <div class="card-title">🛵 車両情報</div>
+      <div id="vehicleInfo"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔔 メンテ予告の周期</div>
+      <div id="mintList"></div>
+      <div class="mint-hint">距離・期間のどちらか早い方で予告します。空欄にすると予告しません。<br>該当項目の整備記録が1件以上あると予告が始まります。</div>
+    </div>
+    <div class="card">
+      <div class="card-title">💾 データ管理</div>
+      <button type="button" class="setting-item" id="siExpJSON"><div class="si-left"><span class="si-icon">📤</span><span class="si-text">JSONを書き出し</span></div><span class="si-arrow">›</span></button>
+      <button type="button" class="setting-item" id="siExpCSV"><div class="si-left"><span class="si-icon">📊</span><span class="si-text">CSVを書き出し</span></div><span class="si-arrow">›</span></button>
+      <button type="button" class="setting-item" id="siImport"><div class="si-left"><span class="si-icon">📥</span><span class="si-text">JSONを読み込み</span></div><span class="si-arrow">›</span></button>
+      <input type="file" id="importFile" accept=".json" style="display:none">
+      <button type="button" class="btn-danger" id="siDeleteAll" style="margin-top:12px">すべてのデータを削除</button>
+    </div>
+    <div class="card" style="text-align:center;color:var(--text3);font-size:12px;line-height:1.8">
+      LEAD Keeper v3.4<br>Honda LEAD 125 専用記録アプリ<br><span id="backupNote"></span>
+    </div>
+  </div>
+
+  <div class="tabs" role="navigation" aria-label="メインナビゲーション">
+    <button type="button" class="tab-btn active" id="tabRecord"><span class="tab-icon">📋</span>記録</button>
+    <button type="button" class="tab-btn" id="tabSummary"><span class="tab-icon">📊</span>集計</button>
+    <button type="button" class="tab-btn" id="tabSettings"><span class="tab-icon">⚙️</span>設定</button>
+  </div>
+</div>
+
+<div id="modalOverlay" class="modal-overlay">
+  <div class="modal-sheet" id="modalContent"></div>
+</div>
+
+<script>
+/* ================================================================
+   LEAD Keeper v3.0 — Honda LEAD 125 記録アプリ
+   ================================================================ */
+
+/* ======== 文言定数 ======== */
+var T = {
+  appTitle: 'LEAD Keeper',
+  fuel: '給油', maint: '整備', other: 'その他',
+  tabRecord: '記録', tabSummary: '集計', tabSettings: '設定',
+  summaryOverview: '概要', summaryFuel: '燃費', summaryMonthly: '月別',
+  save: '記録する', update: '更新する', cancel: 'キャンセル',
+  edit: '編集する', delete: 'この記録を削除',
+  deleteConfirmTitle: '記録を削除',
+  deleteConfirmText: 'この記録を削除しますか？\nこの操作は取り消せません。',
+  deleteAllTitle: 'すべてのデータを削除',
+  deleteAllText: 'すべての記録と設定が削除されます。\nこの操作は取り消せません。\n\n削除前にJSONの書き出しをおすすめします。',
+  errDate: '日付を正しく入力してください',
+  errOdoPositive: '走行距離は0以上の数値を入力してください',
+  errFuelLiters: '給油量を入力してください',
+  errFuelCost: '金額を入力してください',
+  errFuelOdo: '走行距離を入力してください',
+  errMaintItems: '作業内容を1つ以上選んでください',
+  errCostPositive: '金額は0以上で入力してください',
+  errOtherCost: '金額を入力してください',
+  errSetupYear: '年式は2013〜2030の範囲で入力してください',
+  errSetupOdo: '走行距離は0〜999,999kmで入力してください',
+  errFileBad: 'ファイルの形式が正しくありません',
+  msgSetupDone: 'セットアップ完了！',
+  msgRecorded: '記録しました！',
+  msgUpdated: '記録を更新しました',
+  msgDeleted: '記録を削除しました',
+  msgOdoUpdated: '走行距離を更新しました',
+  msgExportJSON: 'JSONファイルを保存しました',
+  msgExportCSV: 'CSVファイルを保存しました',
+  msgImported: 'データを読み込みました',
+  msgSaveFail: 'データの保存に失敗しました',
+  fullTank: '満タン', partialFill: '途中給油',
+  noRecords: 'まだ記録がありません。\n上のボタンから最初の記録をつけましょう！',
+  noMatch: '該当する記録がありません',
+  noSummary: '記録が追加されると\nここに集計が表示されます',
+  noFuel: '給油記録が2件以上になると\n燃費の集計が表示されます',
+  noFuelFull: '満タン給油が2回以上必要です',
+  allMonths: 'すべての月',
+  allCats: 'すべて'
+};
+
+/* ======== カテゴリメタ ======== */
+var CAT = {
+  fuel:  { name: T.fuel,  icon: '⛽', cls: 'c-fuel',  modalTitle: '⛽ 給油記録',      detailTitle: '⛽ 給油記録' },
+  maint: { name: T.maint, icon: '🔧', cls: 'c-maint', modalTitle: '🔧 整備記録',      detailTitle: '🔧 整備記録' },
+  other: { name: T.other, icon: '🧾', cls: 'c-other', modalTitle: '🧾 その他の記録',  detailTitle: '🧾 その他の記録' }
+};
+
+/* ======== 整備項目 ======== */
+var MAINT_ITEMS = [
+  { id: 'oil',        name: 'オイル交換',         icon: '🛢️' },
+  { id: 'oilf',       name: 'オイルフィルター交換', icon: '🔄' },
+  { id: 'inspection',name: '点検・整備',         icon: '🔍' },
+  { id: 'tire',       name: 'タイヤ交換',         icon: '🛞' },
+  { id: 'brake',      name: 'ブレーキ整備',       icon: '🛑' },
+  { id: 'belt',       name: 'Vベルト交換',        icon: '⚙️' },
+  { id: 'battery',    name: 'バッテリー交換',     icon: '🔋' },
+  { id: 'plug',       name: 'プラグ交換',         icon: '⚡' },
+  { id: 'coolant',    name: 'クーラント交換',     icon: '💧' },
+  { id: 'air',        name: 'エアフィルター交換', icon: '🌬️' },
+  { id: 'other_maint',name: 'その他',             icon: '📝' }
+];
+
+/* ======== その他の区分 ======== */
+var OTHER_TAGS = [
+  { id: 'parking',    name: '駐車場',     icon: '🅿️' },
+  { id: 'tax',        name: '税金・保険', icon: '📄' },
+  { id: 'goods',      name: '用品・パーツ', icon: '🛒' },
+  { id: 'other_misc', name: 'その他',     icon: '💰' }
+];
+
+var DEFAULT_SHOP = 'ファミリーオート';
+
+/* ======== メンテ予告のデフォルト周期（編集可・0/空=予告なし） ======== */
+var MAINT_INT_DEFAULTS = {
+  oil:        { km: 3000,  mo: 12 },
+  oilf:       { km: 6000,  mo: 0  },
+  inspection: { km: 0,     mo: 12 },
+  tire:       { km: 0,     mo: 0  },
+  brake:      { km: 0,     mo: 24 },
+  belt:       { km: 20000, mo: 0  },
+  battery:    { km: 0,     mo: 36 },
+  plug:       { km: 10000, mo: 0  },
+  coolant:    { km: 0,     mo: 36 },
+  air:        { km: 20000, mo: 0  }
+};
+
+/* ======== ユーティリティ ======== */
+function $(id) { return document.getElementById(id) }
+function esc(s) { if (!s) return ''; var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) }
+function z(n) { return n < 10 ? '0' + n : '' + n }
+function nowISO() { return new Date().toISOString() }
+function daySince(s) {
+  if (!s) return 0;
+  var a = s.split('-'), d = new Date(+a[0], +a[1] - 1, +a[2]),
+      n = new Date(); n.setHours(0, 0, 0, 0);
+  return Math.floor((n - d) / 864e5)
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }
+
+function shortNum(n) {
+  if (n >= 100000000) return (n / 100000000).toFixed(1) + '億';
+  if (n >= 10000) return (n / 10000).toFixed(1) + '万';
+  return n.toLocaleString()
+}
+
+function yen(n) { return '¥' + (n || 0).toLocaleString() }
+function km(n) { return (n || 0).toLocaleString() + ' km' }
+function liter(n) { return Number(n).toFixed(2) + ' L' }
+
+function downloadFile(fn, content, type) {
+  var b = new Blob([content], { type: type }), u = URL.createObjectURL(b),
+      a = document.createElement('a'); a.href = u; a.download = fn; a.click(); URL.revokeObjectURL(u)
+}
+
+function detailRow(label, value) {
+  return '<div class="detail-row"><span class="dr-label">' + label + '</span><span class="dr-value">' + value + '</span></div>'
+}
+
+function findMaintItem(id) { return MAINT_ITEMS.find(function (m) { return m.id === id }) }
+function findOtherTag(id) { return OTHER_TAGS.find(function (t) { return t.id === id }) }
+
+/* ======== State ======== */
+var DATA = { v: 3, vh: {}, odo: { v: 0, u: '' }, rec: [] };
+var editingId = null;
+var isFullTank = true;
+var filterCat = '', filterMonth = '';
+var currentSummaryTab = 'overview';
+
+/* ======== Storage (IndexedDB) ======== */
+var DB = null;
+var DB_NAME = 'leadkeeper_db', DB_STORE = 'kv', DB_KEY = 'lk3';
+
+function openDB(callback) {
+  if (DB) { callback(DB); return }
+  var req = indexedDB.open(DB_NAME, 1);
+  req.onupgradeneeded = function(e) { e.target.result.createObjectStore(DB_STORE) };
+  req.onsuccess = function(e) { DB = e.target.result; callback(DB) };
+  req.onerror = function() { callback(null) };
+}
+
+function saveData() {
+  openDB(function(db) {
+    if (!db) { showToast(T.msgSaveFail, true); return }
+    try {
+      var tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(JSON.stringify(DATA), DB_KEY);
+      tx.onerror = function() { showToast(T.msgSaveFail, true) };
+    } catch(e) { showToast(T.msgSaveFail, true) }
+  });
+}
+
+function loadData(callback) {
+  openDB(function(db) {
+    if (!db) { callback(false); return }
+    var tx = db.transaction(DB_STORE, 'readonly');
+    var req = tx.objectStore(DB_STORE).get(DB_KEY);
+    req.onsuccess = function() {
+      var raw = req.result;
+      if (raw) {
+        try {
+          var d = JSON.parse(raw);
+          if (d && d.vh) { DATA = d; ensureShape(); callback(true); return }
+        } catch(e) {}
+      }
+      // 旧localStorageからのマイグレーション
+      try {
+        var ls = localStorage.getItem('lk3') || localStorage.getItem('lk');
+        if (ls) {
+          var d2 = JSON.parse(ls);
+          if (d2 && d2.vh) {
+            DATA = d2;
+            if (!d2.v || d2.v < 3) migrateV2();
+            ensureShape(); saveData();
+            localStorage.removeItem('lk3'); localStorage.removeItem('lk');
+            callback(true); return
+          }
+        }
+        var ls2 = localStorage.getItem('leadkeeper');
+        if (ls2) { importV1(JSON.parse(ls2)); callback(true); return }
+      } catch(e2) {}
+      callback(false);
+    };
+    req.onerror = function() { callback(false) };
+  });
+}
+
+function addMonthsStr(s, mo) {
+  var a = s.split('-'), d = new Date(+a[0], +a[1] - 1 + mo, +a[2]);
+  return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate())
+}
+
+function ensureShape() {
+  if (!Array.isArray(DATA.rec)) DATA.rec = [];
+  if (!DATA.odo) DATA.odo = { v: 0, u: '' };
+  if (!DATA.vh) DATA.vh = {};
+  if (!DATA.mint) {
+    DATA.mint = {};
+    Object.keys(MAINT_INT_DEFAULTS).forEach(function (k) {
+      DATA.mint[k] = { km: MAINT_INT_DEFAULTS[k].km, mo: MAINT_INT_DEFAULTS[k].mo }
+    })
+  }
+  DATA.rec.forEach(function (r) {
+    if (!r.createdAt) r.createdAt = (r.date || todayStr()) + 'T00:00:00.000Z';
+    if (!r.updatedAt) r.updatedAt = r.createdAt
+  })
+}
+
+function migrateV2() {
+  // park → other with tag
+  DATA.rec.forEach(function (r) {
+    if (r.cat === 'park') { r.cat = 'other'; if (!r.tag) r.tag = 'parking' }
+  });
+  DATA.rec.sort(sortRec)
+}
+
+function importV1(old) {
+  if (!old.vehicle) return;
+  var vh = old.vehicle;
+  DATA = {
+    v: 3, vh: { m: 'JF45', y: vh.year, ad: vh.acquisitionDate, io: vh.initialOdometer || 0 },
+    odo: { v: (old.odometer && old.odometer.value) || 0, u: (old.odometer && old.odometer.updatedAt) || '' },
+    rec: (old.records || []).map(function (r) {
+      var cat = r.cat;
+      var tag = r.tag || '';
+      if (cat === 'park') { cat = 'other'; tag = 'parking' }
+      return {
+        id: r.id, cat: cat, date: r.date, cost: r.cost || 0, memo: r.memo || '', place: r.place || '',
+        odo: r.odometer || null, lit: r.liters || null, ft: !!r.fullTank,
+        mi: r.maintItems || null, tag: tag,
+        createdAt: r.date + 'T00:00:00.000Z', updatedAt: r.date + 'T00:00:00.000Z'
+      }
+    })
+  };
+  DATA.rec.sort(sortRec); rebuildOdo(); saveData();
+  localStorage.removeItem('leadkeeper')
+}
+
+/* ======== Sort ======== */
+function sortRec(a, b) {
+  if (a.date < b.date) return -1; if (a.date > b.date) return 1;
+  if ((a.createdAt || '') < (b.createdAt || '')) return -1;
+  if ((a.createdAt || '') > (b.createdAt || '')) return 1;
+  return 0
+}
+
+/* ======== ODO: 常に記録の最大値を正とする方式 ======== */
+function rebuildOdo() {
+  var maxOdo = DATA.vh.io || 0, latestDate = DATA.vh.ad || todayStr();
+  DATA.rec.forEach(function (r) {
+    if (r.odo != null && r.odo > maxOdo) { maxOdo = r.odo; latestDate = r.date }
+  });
+  // 手動更新値がそれより大きければそちらを採用
+  if (DATA.odo.v > maxOdo) { /* keep manual value */ }
+  else { DATA.odo.v = maxOdo; DATA.odo.u = latestDate }
+}
+
+/* ======== Init ======== */
+function init() {
+  loadData(function(ok) {
+    if (ok && DATA.vh && DATA.vh.y) {
+      $('setupPage').style.display = 'none'; $('app').style.display = ''; renderAll()
+    } else {
+      $('setupPage').style.display = ''; $('app').style.display = 'none'
+    }
+  });
+}
+
+/* ======== Setup ======== */
+function completeSetup() {
+  var y = +$('setupYear').value || 0, o = +$('setupOdo').value || 0;
+  if (y < 2013 || y > 2030) { showToast(T.errSetupYear, true); return }
+  if (o < 0 || o > 999999) { showToast(T.errSetupOdo, true); return }
+  var td = todayStr();
+  DATA = { v: 3, vh: { m: 'JF45', y: y, ad: td, io: o }, odo: { v: o, u: td }, rec: [] };
+  saveData();
+  $('setupPage').style.display = 'none'; $('app').style.display = '';
+  renderAll(); showToast(T.msgSetupDone)
+}
+
+/* ======== Render ======== */
+function renderAll() { renderHeader(); renderMaintAlert(); renderFilter(); renderLog(); renderSummary(); renderSettings() }
+
+function renderHeader() {
+  $('headerSub').textContent = 'Honda LEAD 125（' + DATA.vh.y + '年式 / ' + (DATA.vh.m || 'JF45') + '）';
+  $('odoValue').textContent = DATA.odo.v.toLocaleString()
+}
+
+/* ======== Tab ======== */
+function switchTab(t) {
+  document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('active') });
+  document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active') });
+  var map = { record: 'pageRecord', summary: 'pageSummary', settings: 'pageSettings' };
+  $(map[t]).classList.add('active');
+  var btns = { record: 'tabRecord', summary: 'tabSummary', settings: 'tabSettings' };
+  $(btns[t]).classList.add('active');
+  if (t === 'summary') renderSummary();
+  if (t === 'settings') renderSettings()
+}
+
+/* ======== Toast ======== */
+function showToast(msg, isError) {
+  var t = $('toast'); t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' is-error' : '');
+  setTimeout(function () { t.classList.remove('show') }, 2500)
+}
+
+/* ======== Confirm ======== */
+var confirmCallback = null;
+function showConfirm(title, text, callback, isDanger) {
+  $('cfTitle').textContent = title;
+  $('cfText').textContent = text;
+  var btn = $('cfOkBtn');
+  btn.className = 'cf-btn ' + (isDanger ? 'cf-danger' : 'cf-ok');
+  btn.textContent = isDanger ? '削除する' : 'OK';
+  confirmCallback = callback;
+  $('confirmOverlay').classList.add('open')
+}
+function closeConfirm() { $('confirmOverlay').classList.remove('open'); confirmCallback = null }
+function handleConfirmOk() { var cb = confirmCallback; closeConfirm(); if (cb) cb() }
+
+/* ======== Modal ======== */
+function openModal(html) {
+  $('modalContent').innerHTML = '<div class="modal-handle"></div>' + html;
+  $('modalOverlay').classList.add('open');
+  document.body.classList.add('no-scroll')
+}
+function closeModal() {
+  $('modalOverlay').classList.remove('open');
+  document.body.classList.remove('no-scroll');
+  editingId = null
+}
+
+/* ======== ODO Modal ======== */
+function openOdoModal() {
+  var h = '<div class="modal-title">🛵 走行距離の更新</div>';
+  h += '<div class="form-group"><div class="form-label">現在の走行距離（km）</div>';
+  h += '<input type="number" class="form-input" id="odoInput" value="' + DATA.odo.v + '" inputmode="numeric">';
+  h += '<div class="form-hint" id="odoHint"></div></div>';
+  h += '<div style="font-size:12px;color:var(--text3);margin-bottom:12px">前回: ' + km(DATA.odo.v) + '（' + (DATA.odo.u || '未記録') + '）</div>';
+  h += '<button type="button" class="btn-primary" id="odoSaveBtn">更新する</button>';
+  openModal(h);
+  $('odoInput').addEventListener('input', onOdoInput);
+  $('odoSaveBtn').addEventListener('click', saveOdo);
+  setTimeout(function () { $('odoInput').focus() }, 300)
+}
+function onOdoInput() {
+  var v = +$('odoInput').value, hint = $('odoHint');
+  if (isNaN(v) || v < 0) { hint.textContent = T.errOdoPositive; hint.className = 'form-hint error' }
+  else if (v < DATA.odo.v) { hint.textContent = '現在値（' + km(DATA.odo.v) + '）より小さい値です'; hint.className = 'form-hint error' }
+  else { var d = v - DATA.odo.v; hint.textContent = d > 0 ? '+' + km(d) : ''; hint.className = 'form-hint' }
+}
+function saveOdo() {
+  var v = +$('odoInput').value;
+  if (isNaN(v) || v < 0) { showToast(T.errOdoPositive, true); return }
+  if (v < DATA.odo.v) {
+    showConfirm('確認', '現在の記録（' + km(DATA.odo.v) + '）より小さい値です。本当に更新しますか？',
+      function () { doSaveOdo(v) });
+    return
+  }
+  doSaveOdo(v)
+}
+function doSaveOdo(v) {
+  DATA.odo = { v: v, u: todayStr() };
+  saveData(); closeModal(); renderAll(); showToast(T.msgOdoUpdated)
+}
+
+/* ======== Record Modal ======== */
+function openRecordModal(cat, existing) {
+  var isEdit = !!existing;
+  editingId = isEdit ? existing.id : null;
+  var r = existing || {};
+  isFullTank = (isEdit && r.cat === 'fuel') ? !!r.ft : true;
+
+  var meta = CAT[cat];
+  var h = '<div class="modal-title">' + meta.modalTitle + (isEdit ? '（編集）' : '') + '</div>';
+  h += '<input type="hidden" id="recCat" value="' + cat + '">';
+
+  // 日付
+  h += '<div class="form-group"><div class="form-label">日付</div>';
+  h += '<input type="date" class="form-input" id="recDate" value="' + (r.date || todayStr()) + '"></div>';
+
+  if (cat === 'fuel') {
+    h += '<div class="form-group"><div class="form-label">走行距離（km）</div>';
+    h += '<input type="number" class="form-input" id="recOdo" placeholder="' + DATA.odo.v + '" value="' + (r.odo || '') + '" inputmode="numeric">';
+    h += '<div class="form-hint" id="recOdoHint"></div></div>';
+    h += '<div class="form-row">';
+    h += '<div class="form-group"><div class="form-label">給油量（L）</div>';
+    h += '<input type="number" step="0.01" class="form-input" id="recLit" value="' + (r.lit || '') + '" inputmode="decimal"></div>';
+    h += '<div class="form-group"><div class="form-label">金額（円）</div>';
+    h += '<input type="number" class="form-input" id="recCost" value="' + (r.cost != null ? r.cost : '') + '" inputmode="numeric"></div>';
+    h += '</div>';
+    h += '<div class="form-group"><div class="form-label">給油タイプ</div>';
+    h += '<div class="toggle-group">';
+    h += '<button type="button" class="toggle-btn' + (isFullTank ? ' active' : '') + '" id="ftYes">満タン</button>';
+    h += '<button type="button" class="toggle-btn' + (!isFullTank ? ' active' : '') + '" id="ftNo">途中給油</button>';
+    h += '</div></div>';
+    h += '<div id="fuelPreview"></div>';
+    h += '<div class="form-group"><div class="form-label">スタンド名 <span class="optional">任意</span></div>';
+    h += '<input type="text" class="form-input" id="recPlace" placeholder="' + esc(lastStation()) + '" value="' + esc(r.place || '') + '"></div>';
+  } else if (cat === 'maint') {
+    h += '<div class="form-group"><div class="form-label">走行距離（km） <span class="optional">任意</span></div>';
+    h += '<input type="number" class="form-input" id="recOdo" placeholder="' + DATA.odo.v + '" value="' + (r.odo || '') + '" inputmode="numeric"></div>';
+    h += '<div class="form-group"><div class="form-label">作業内容</div>';
+    h += '<div class="check-list" id="maintChecks">';
+    MAINT_ITEMS.forEach(function (m) {
+      var checked = (r.mi && r.mi.indexOf(m.id) >= 0) ? ' active' : '';
+      h += '<div class="check-item' + checked + '" data-id="' + m.id + '">' + m.icon + ' ' + m.name + '</div>'
+    });
+    h += '</div></div>';
+    h += '<div class="form-group"><div class="form-label">金額（円） <span class="optional">任意</span></div>';
+    h += '<input type="number" class="form-input" id="recCost" placeholder="例: 5000" value="' + (r.cost != null ? r.cost : '') + '" inputmode="numeric"></div>';
+    h += '<div class="form-group"><div class="form-label">店舗名</div>';
+    var shopVal = r.place != null && r.place !== '' ? r.place : (isEdit ? '' : DEFAULT_SHOP);
+    h += '<input type="text" class="form-input" id="recPlace" value="' + esc(shopVal) + '"></div>';
+  } else {
+    h += '<div class="form-group"><div class="form-label">区分</div>';
+    h += '<div class="tag-list" id="otherTags">';
+    OTHER_TAGS.forEach(function (t) {
+      var sel = (r.tag === t.id) ? ' active' : '';
+      h += '<div class="tag-item' + sel + '" data-tag="' + t.id + '">' + t.icon + ' ' + t.name + '</div>'
+    });
+    h += '</div></div>';
+    h += '<div class="form-group"><div class="form-label">金額（円）</div>';
+    h += '<input type="number" class="form-input" id="recCost" value="' + (r.cost != null ? r.cost : '') + '" inputmode="numeric"></div>';
+  }
+
+  h += '<div class="form-group"><div class="form-label">メモ <span class="optional">任意</span></div>';
+  h += '<input type="text" class="form-input" id="recMemo" placeholder="自由にメモ" value="' + esc(r.memo || '') + '"></div>';
+  h += '<button type="button" class="btn-primary" id="recSaveBtn">' + (isEdit ? T.update : T.save) + '</button>';
+  if (isEdit) h += '<button type="button" class="btn-secondary" id="recCancelBtn">' + T.cancel + '</button>';
+
+  openModal(h);
+
+  // イベントバインド
+  $('recSaveBtn').addEventListener('click', saveRecord);
+  if (isEdit && $('recCancelBtn')) $('recCancelBtn').addEventListener('click', closeModal);
+
+  if (cat === 'fuel') {
+    $('recOdo').addEventListener('input', function () { validateRecOdo(); previewFuel() });
+    $('recLit').addEventListener('input', previewFuel);
+    $('recCost').addEventListener('input', previewFuel);
+    $('ftYes').addEventListener('click', function () { setFullTank(true) });
+    $('ftNo').addEventListener('click', function () { setFullTank(false) });
+    setTimeout(previewFuel, 100)
+  }
+
+  // check-item クリック
+  document.querySelectorAll('.check-item').forEach(function (el) {
+    el.addEventListener('click', function () { el.classList.toggle('active') })
+  });
+  // tag-item クリック
+  document.querySelectorAll('.tag-item').forEach(function (el) {
+    el.addEventListener('click', function () { selectTag(el) })
+  });
+}
+
+function editRecord(id) {
+  var r = findRecordById(id); if (!r) return;
+  closeModal();
+  setTimeout(function () { openRecordModal(r.cat, r) }, 300)
+}
+
+function findRecordById(id) { return DATA.rec.find(function (x) { return x.id === id }) }
+
+function setFullTank(v) {
+  isFullTank = v;
+  $('ftYes').classList.toggle('active', v);
+  $('ftNo').classList.toggle('active', !v);
+  previewFuel()
+}
+
+function selectTag(el) {
+  var wasActive = el.classList.contains('active');
+  document.querySelectorAll('.tag-item').forEach(function (t) { t.classList.remove('active') });
+  if (!wasActive) el.classList.add('active')
+}
+
+function validateRecOdo() {
+  var e = $('recOdo'), h = $('recOdoHint'); if (!e || !h) return;
+  var v = +e.value;
+  if (!e.value) { h.textContent = ''; h.className = 'form-hint'; return }
+  if (isNaN(v) || v < 0) { h.textContent = T.errOdoPositive; h.className = 'form-hint error'; return }
+  var diff = v - DATA.odo.v;
+  if (diff > 0) { h.textContent = '+' + km(diff) + '（走行距離も更新されます）'; h.className = 'form-hint' }
+  else if (diff < 0) { h.textContent = '現在値（' + km(DATA.odo.v) + '）より小さい値です'; h.className = 'form-hint error' }
+  else { h.textContent = ''; h.className = 'form-hint' }
+}
+
+/* ======== 燃費プレビュー（時系列考慮版） ======== */
+function previewFuel() {
+  var dv = $('fuelPreview'); if (!dv) return;
+  var odoEl = $('recOdo'), litEl = $('recLit'), costEl = $('recCost'), dateEl = $('recDate');
+  var odo = odoEl ? +odoEl.value : 0;
+  var lit = litEl ? parseFloat(litEl.value) : 0;
+  var cost = costEl ? +costEl.value : 0;
+  var date = dateEl ? dateEl.value : todayStr();
+
+  var h = '', hasContent = false;
+
+  if (odo && lit && isFullTank) {
+    // 入力日付以前で、editingId以外の、直近の満タン記録を探す
+    var prev = findPrevFullBefore(date, editingId);
+    if (prev) {
+      var dist = odo - prev.odo;
+      var betweenLit = sumLitersBetweenByDate(prev, date, editingId);
+      var totalL = betweenLit + lit;
+      if (dist > 0 && totalL > 0) {
+        var fe = dist / totalL;
+        if (fe >= 10 && fe <= 120) {
+          var cls = (fe < 30 || fe > 65) ? 'bad' : (fe < 38 || fe > 55) ? 'warn' : 'good';
+          h += '<div class="fuel-preview">';
+          h += '<div class="fp-row"><span class="fp-label">燃費</span><span class="fp-value ' + cls + '">' + fe.toFixed(1) + ' km/L</span></div>';
+          if (cost && lit) h += '<div class="fp-row"><span class="fp-label">単価</span><span class="fp-value">' + yen(Math.round(cost / lit)) + '/L</span></div>';
+          h += '</div>'; hasContent = true
+        }
+      }
+    }
+  }
+  if (!hasContent && cost && lit) {
+    h += '<div class="fuel-preview">';
+    h += '<div class="fp-row"><span class="fp-label">単価</span><span class="fp-value">' + yen(Math.round(cost / lit)) + '/L</span></div>';
+    h += '</div>'; hasContent = true
+  }
+  dv.innerHTML = hasContent ? h : ''
+}
+
+/* 指定日付以前の直近の満タン記録（excludeId除外） */
+function findPrevFullBefore(date, excludeId) {
+  var result = null;
+  for (var i = 0; i < DATA.rec.length; i++) {
+    var r = DATA.rec[i];
+    if (excludeId && r.id === excludeId) continue;
+    if (r.date > date) break;
+    if (r.date === date) continue;
+    if (r.cat === 'fuel' && r.ft && r.odo && r.lit) result = r
+  }
+  return result
+}
+
+/* prev と date の間にある非満タン給油量合計（excludeId除外） */
+function sumLitersBetweenByDate(prev, date, excludeId) {
+  var s = 0, found = false;
+  for (var i = 0; i < DATA.rec.length; i++) {
+    var r = DATA.rec[i];
+    if (r.id === prev.id) { found = true; continue }
+    if (!found) continue;
+    if (r.date > date) break;
+    if (excludeId && r.id === excludeId) continue;
+    if (r.cat === 'fuel' && r.lit && !r.ft) s += r.lit
+  }
+  return s
+}
+
+function lastStation() {
+  var f = DATA.rec.filter(function (r) { return r.cat === 'fuel' && r.place });
+  return f.length ? f[f.length - 1].place : ''
+}
+
+/* ======== Save Record ======== */
+function saveRecord() {
+  var cat = $('recCat').value;
+  var date = ($('recDate').value || '').trim().replace(/\//g, '-');
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast(T.errDate, true); return }
+
+  var costEl = $('recCost');
+  var costStr = costEl ? costEl.value.trim() : '';
+  var oe = $('recOdo');
+  var odo = oe && oe.value.trim() ? +oe.value : null;
+  var memo = ($('recMemo') || {}).value || '';
+  var place = ($('recPlace') || {}).value || '';
+  var ts = nowISO();
+
+  if (odo !== null && (isNaN(odo) || odo < 0)) { showToast(T.errOdoPositive, true); return }
+
+  var existingRec = editingId ? findRecordById(editingId) : null;
+  var rec = {
+    id: editingId || genId(), cat: cat, date: date, memo: memo, place: place,
+    createdAt: existingRec ? existingRec.createdAt : ts,
+    updatedAt: ts
+  };
+
+  if (cat === 'fuel') {
+    var lit = parseFloat(($('recLit') || {}).value) || 0;
+    if (!lit || lit <= 0) { showToast(T.errFuelLiters, true); return }
+    if (costStr === '' || isNaN(+costStr) || +costStr < 0) { showToast(T.errFuelCost, true); return }
+    if (!odo || odo <= 0) { showToast(T.errFuelOdo, true); return }
+    rec.cost = +costStr; rec.lit = lit; rec.ft = isFullTank; rec.odo = odo
+  } else if (cat === 'maint') {
+    var checks = [];
+    document.querySelectorAll('.check-item.active').forEach(function (e) { checks.push(e.dataset.id) });
+    if (!checks.length) { showToast(T.errMaintItems, true); return }
+    rec.mi = checks; rec.odo = odo;
+    rec.cost = costStr !== '' ? +costStr : null;
+    if (rec.cost !== null && (isNaN(rec.cost) || rec.cost < 0)) { showToast(T.errCostPositive, true); return }
+  } else {
+    var tagEl = document.querySelector('.tag-item.active');
+    rec.tag = tagEl ? tagEl.dataset.tag : 'other_misc';
+    if (costStr === '' || isNaN(+costStr)) { showToast(T.errOtherCost, true); return }
+    rec.cost = +costStr;
+    if (rec.cost < 0) { showToast(T.errCostPositive, true); return }
+  }
+
+  if (editingId) {
+    var idx = DATA.rec.findIndex(function (r) { return r.id === editingId });
+    if (idx >= 0) DATA.rec[idx] = rec
+  } else {
+    DATA.rec.push(rec);
+    filterMonth = '';
+  }
+  DATA.rec.sort(sortRec);
+  rebuildOdo(); saveData(); closeModal(); renderAll();
+  showToast(editingId ? T.msgUpdated : T.msgRecorded)
+}
+
+/* ======== メンテ予告 ======== */
+function lastMaintOf(id) {
+  var last = null;
+  DATA.rec.forEach(function (r) {
+    if (r.cat === 'maint' && r.mi && r.mi.indexOf(id) >= 0) {
+      if (!last || r.date > last.date) last = r
+    }
+  });
+  return last
+}
+
+function getMaintAlerts() {
+  var out = [], mint = DATA.mint || {};
+  MAINT_ITEMS.forEach(function (m) {
+    if (m.id === 'other_maint') return;
+    var iv = mint[m.id];
+    if (!iv || (!iv.km && !iv.mo)) return;
+    var last = lastMaintOf(m.id);
+    if (!last) return;
+
+    var cands = [];
+    if (iv.km && last.odo) {
+      cands.push({ kind: 'km', remain: (last.odo + iv.km) - DATA.odo.v,
+                   thr: Math.max(200, Math.round(iv.km * 0.1)) })
+    }
+    if (iv.mo) {
+      cands.push({ kind: 'day', remain: -daySince(addMonthsStr(last.date, iv.mo)), thr: 30 })
+    }
+    if (!cands.length) return;
+
+    var best = null;
+    cands.forEach(function (c) {
+      var urg = c.remain / c.thr;
+      if (!best || urg < best.urg) { c.urg = urg; best = c }
+    });
+    var status = best.remain <= 0 ? 'over' : (best.remain <= best.thr ? 'soon' : '');
+    if (status) out.push({ m: m, kind: best.kind, remain: best.remain, status: status })
+  });
+  out.sort(function (a, b) { return (a.status === 'over' ? 0 : 1) - (b.status === 'over' ? 0 : 1) });
+  return out
+}
+
+function renderMaintAlert() {
+  var el = $('maintAlert'); if (!el) return;
+  var alerts = getMaintAlerts();
+  if (!alerts.length) { el.innerHTML = ''; return }
+  var hasOver = alerts.some(function (a) { return a.status === 'over' });
+  var h = '<div class="mint-alert' + (hasOver ? ' has-over' : '') + '">';
+  h += '<div class="mint-alert-title">🔔 メンテナンスの時期です</div>';
+  alerts.forEach(function (a) {
+    var txt;
+    if (a.kind === 'km') {
+      txt = a.remain <= 0 ? Math.abs(a.remain).toLocaleString() + ' km 超過' : 'あと ' + a.remain.toLocaleString() + ' km'
+    } else {
+      txt = a.remain <= 0 ? Math.abs(a.remain) + '日 超過' : 'あと ' + a.remain + '日'
+    }
+    h += '<button type="button" class="ma-row ma-' + a.status + '" data-mid="' + a.m.id + '">'
+      + '<span class="ma-name">' + a.m.icon + ' ' + esc(a.m.name) + '</span>'
+      + '<span class="ma-due">' + (a.status === 'over' ? '❗ ' : '⏳ ') + txt + '</span></button>'
+  });
+  h += '</div>';
+  el.innerHTML = h;
+  el.querySelectorAll('.ma-row').forEach(function (b) {
+    b.addEventListener('click', function () {
+      openRecordModal('maint');
+      var chk = document.querySelector('#maintChecks .check-item[data-id="' + b.dataset.mid + '"]');
+      if (chk && !chk.classList.contains('active')) chk.click()
+    })
+  })
+}
+
+function renderMintSettings() {
+  var el = $('mintList'); if (!el) return;
+  if (!DATA.mint) DATA.mint = {};
+  var h = '';
+  MAINT_ITEMS.forEach(function (m) {
+    if (m.id === 'other_maint') return;
+    var iv = DATA.mint[m.id] || { km: 0, mo: 0 };
+    var last = lastMaintOf(m.id);
+    var lastTxt = last ? '前回 ' + last.date + (last.odo ? '・' + km(last.odo) : '') : '記録なし';
+    h += '<div class="mint-row">';
+    h += '<div class="mint-name"><span>' + m.icon + ' ' + esc(m.name) + '</span><span class="mint-last">' + lastTxt + '</span></div>';
+    h += '<div class="mint-inputs">';
+    h += '<input type="number" class="mint-in" data-id="' + m.id + '" data-k="km" value="' + (iv.km || '') + '" placeholder="—" inputmode="numeric" min="0"><span class="mint-unit">km</span>';
+    h += '<input type="number" class="mint-in" data-id="' + m.id + '" data-k="mo" value="' + (iv.mo || '') + '" placeholder="—" inputmode="numeric" min="0"><span class="mint-unit">ヶ月</span>';
+    h += '</div></div>'
+  });
+  el.innerHTML = h;
+  el.querySelectorAll('.mint-in').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      var id = inp.dataset.id;
+      if (!DATA.mint[id]) DATA.mint[id] = { km: 0, mo: 0 };
+      DATA.mint[id][inp.dataset.k] = Math.max(0, Math.round(+inp.value) || 0);
+      saveData(); renderMaintAlert()
+    })
+  })
+}
+
+/* ======== Filter ======== */
+function renderFilter() {
+  var el = $('filterArea');
+  if (!DATA.rec.length) { el.innerHTML = ''; return }
+  var months = {}, ml = [];
+  DATA.rec.forEach(function (r) { var m = r.date.substr(0, 7); if (!months[m]) { months[m] = 1; ml.push(m) } });
+  ml.sort().reverse();
+  if (filterMonth && !months[filterMonth]) filterMonth = '';
+
+  var h = '<div class="filter-bar">';
+  h += '<select id="filterMonth" aria-label="月で絞り込み">';
+  h += '<option value="">' + T.allMonths + '</option>';
+  ml.forEach(function (m) {
+    var sel = m === filterMonth ? ' selected' : '';
+    var p = m.split('-');
+    h += '<option value="' + m + '"' + sel + '>' + p[0] + '年' + parseInt(p[1]) + '月</option>'
+  });
+  h += '</select></div>';
+
+  h += '<div class="filter-chips">';
+  [{ v: '', l: T.allCats }, { v: 'fuel', l: '⛽ ' + T.fuel }, { v: 'maint', l: '🔧 ' + T.maint }, { v: 'other', l: '🧾 ' + T.other }].forEach(function (c) {
+    h += '<div class="filter-chip' + (filterCat === c.v ? ' active' : '') + '" data-cat="' + c.v + '">' + c.l + '</div>'
+  });
+  h += '</div>';
+  el.innerHTML = h;
+
+  $('filterMonth').addEventListener('change', function () { filterMonth = this.value; renderLog() });
+  document.querySelectorAll('.filter-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      filterCat = chip.dataset.cat; renderFilter(); renderLog()
+    })
+  })
+}
+
+/* ======== Log List ======== */
+function renderLog() {
+  var el = $('logList');
+  if (!DATA.rec.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">' + esc(T.noRecords).replace(/\n/g, '<br>') + '</div></div>';
+    return
+  }
+  var filtered = DATA.rec.slice();
+  if (filterCat) filtered = filtered.filter(function (r) { return r.cat === filterCat });
+  if (filterMonth) filtered = filtered.filter(function (r) { return r.date.substr(0, 7) === filterMonth });
+  if (!filtered.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">' + esc(T.noMatch) + '</div></div>';
+    return
+  }
+
+  var sorted = filtered.slice().sort(function (a, b) {
+    if (b.date !== a.date) return b.date.localeCompare(a.date);
+    return (b.createdAt || '').localeCompare(a.createdAt || '')
+  });
+
+  var groups = {};
+  sorted.forEach(function (r) { var m = r.date.substr(0, 7); if (!groups[m]) groups[m] = []; groups[m].push(r) });
+
+  var h = '';
+  Object.keys(groups).sort().reverse().forEach(function (m) {
+    var recs = groups[m];
+    var total = recs.reduce(function (s, r) { return s + (r.cost || 0) }, 0);
+    var p = m.split('-');
+    h += '<div class="log-month"><span>' + p[0] + '年' + parseInt(p[1]) + '月</span><span class="log-total">' + yen(total) + '</span></div>';
+    recs.forEach(function (r) {
+      var detail = buildDetailText(r);
+      var dateStr = r.date.substr(5).replace('-', '/');
+      var costStr = r.cost != null ? yen(r.cost) : '';
+      var meta = CAT[r.cat] || CAT.other;
+      h += '<div class="log-item" data-rid="' + esc(r.id) + '">';
+      h += '<div class="log-icon ' + meta.cls + '">' + meta.icon + '</div>';
+      h += '<div class="log-body"><div class="log-top"><span class="log-name">' + dateStr + ' ' + meta.name + '</span><span class="log-amount">' + costStr + '</span></div>';
+      if (detail) h += '<div class="log-detail">' + esc(detail) + '</div>';
+      h += '</div></div>'
+    })
+  });
+  el.innerHTML = h;
+
+  // イベント委譲
+  document.querySelectorAll('.log-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      var rid = item.dataset.rid; if (rid) openDetail(rid)
+    })
+  })
+}
+
+function buildDetailText(r) {
+  var parts = [];
+  if (r.cat === 'fuel') {
+    if (r.odo) parts.push(km(r.odo));
+    if (r.lit) parts.push(liter(r.lit));
+    parts.push(r.ft ? T.fullTank : T.partialFill);
+    if (r.place) parts.push(r.place);
+    var fe = calcFuelEfficiency(r);
+    if (fe !== null) parts.push(fe.toFixed(1) + 'km/L')
+  } else if (r.cat === 'maint') {
+    if (r.mi) {
+      var names = r.mi.map(function (id) { var m = findMaintItem(id); return m ? m.name : id });
+      parts.push(names.join('・'))
+    }
+    if (r.place) parts.push(r.place)
+  } else {
+    var tag = findOtherTag(r.tag);
+    if (tag) parts.push(tag.name)
+  }
+  if (r.memo) parts.push(r.memo);
+  return parts.join(' / ')
+}
+
+/* ======== Detail ======== */
+function openDetail(id) {
+  var r = findRecordById(id); if (!r) return;
+  var meta = CAT[r.cat] || CAT.other;
+  var h = '<div class="modal-title">' + meta.detailTitle + '</div><div class="card">';
+  h += detailRow('日付', esc(r.date));
+  h += detailRow('金額', r.cost != null ? '<b style="color:var(--wood3)">' + yen(r.cost) + '</b>' : '<span style="color:var(--text3)">未入力</span>');
+  if (r.odo) h += detailRow('走行距離', km(r.odo));
+
+  if (r.cat === 'fuel') {
+    if (r.lit) h += detailRow('給油量', liter(r.lit));
+    h += detailRow('給油タイプ', r.ft ? T.fullTank : T.partialFill);
+    if (r.lit && r.cost) h += detailRow('単価', yen(Math.round(r.cost / r.lit)) + '/L');
+    var fe = calcFuelEfficiency(r);
+    if (fe !== null) h += detailRow('燃費', '<b style="color:var(--mint)">' + fe.toFixed(1) + ' km/L</b>');
+    if (r.place) h += detailRow('スタンド', esc(r.place))
+  }
+  if (r.cat === 'maint') {
+    if (r.mi && r.mi.length) {
+      var itemNames = r.mi.map(function (id) { var m = findMaintItem(id); return m ? m.icon + ' ' + m.name : id });
+      h += detailRow('作業内容', itemNames.join('<br>'))
+    }
+    if (r.place) h += detailRow('店舗', esc(r.place))
+  }
+  if (r.cat === 'other') {
+    var tag = findOtherTag(r.tag);
+    if (tag) h += detailRow('区分', tag.icon + ' ' + tag.name)
+  }
+  if (r.memo) h += detailRow('メモ', esc(r.memo));
+  h += '</div>';
+  h += '<button type="button" class="btn-edit" data-action="edit" data-rid="' + esc(r.id) + '">' + T.edit + '</button>';
+  h += '<button type="button" class="btn-danger" data-action="delete" data-rid="' + esc(r.id) + '">' + T.delete + '</button>';
+  openModal(h);
+
+  // イベント
+  $('modalContent').querySelector('[data-action="edit"]').addEventListener('click', function () { editRecord(this.dataset.rid) });
+  $('modalContent').querySelector('[data-action="delete"]').addEventListener('click', function () { confirmDeleteRecord(this.dataset.rid) })
+}
+
+function calcFuelEfficiency(target) {
+  if (target.cat !== 'fuel' || !target.ft || !target.odo || !target.lit) return null;
+  var prevFull = null, accumL = 0;
+  for (var i = 0; i < DATA.rec.length; i++) {
+    var r = DATA.rec[i];
+    if (r.id === target.id) break;
+    if (r.cat === 'fuel' && r.odo && r.lit) {
+      if (r.ft) { prevFull = r; accumL = 0 } else { accumL += r.lit }
+    }
+  }
+  if (!prevFull) return null;
+  var dist = target.odo - prevFull.odo;
+  var totalL = accumL + target.lit;
+  if (dist <= 0 || totalL <= 0) return null;
+  var fe = dist / totalL;
+  return (fe >= 10 && fe <= 120) ? fe : null
+}
+
+function confirmDeleteRecord(id) {
+  showConfirm(T.deleteConfirmTitle, T.deleteConfirmText, function () {
+    DATA.rec = DATA.rec.filter(function (r) { return r.id !== id });
+    rebuildOdo(); saveData(); closeModal(); renderAll(); showToast(T.msgDeleted)
+  }, true)
+}
+
+/* ======== Summary ======== */
+function switchSummary(tab) {
+  currentSummaryTab = tab;
+  var map = { overview: 'stOverview', fuel: 'stFuel', monthly: 'stMonthly', yearly: 'stYearly' };
+  Object.keys(map).forEach(function (k) {
+    var b = $(map[k]); if (b) b.classList.toggle('active', k === tab)
+  });
+  renderSummary()
+}
+
+function renderSummary() {
+  renderSummaryDash();
+  var c = $('summaryContent');
+  if (currentSummaryTab === 'overview') c.innerHTML = summaryOverview();
+  else if (currentSummaryTab === 'fuel') c.innerHTML = summaryFuel();
+  else if (currentSummaryTab === 'yearly') c.innerHTML = summaryYearly();
+  else c.innerHTML = summaryMonthly()
+}
+
+function renderSummaryDash() {
+  var days = Math.max(1, daySince(DATA.vh.ad));
+  var totalCost = DATA.rec.reduce(function (s, r) { return s + (r.cost || 0) }, 0);
+  var months = Math.max(1, Math.ceil(days / 30));
+  var monthlyCost = Math.round(totalCost / months);
+  var avgFe = getAvgFE();
+
+  $('summaryDash').innerHTML =
+    '<div style="text-align:center;margin-bottom:6px;font-size:12px;color:var(--text2)">' +
+    'LEAD 125 / ' + km(DATA.odo.v) + ' / ' + days + '日</div>' +
+    '<div class="summary-grid">' +
+    '<div class="summary-card"><div class="sc-icon">⛽</div><div class="sc-value" style="color:var(--mint)">' + (avgFe || '--') + '</div><div class="sc-label">平均燃費 km/L</div></div>' +
+    '<div class="summary-card"><div class="sc-icon">💰</div><div class="sc-value" style="color:var(--wood3)">' + (monthlyCost > 0 ? shortNum(monthlyCost) : '--') + '</div><div class="sc-label">月平均コスト</div></div>' +
+    '</div>'
+}
+
+/* ======== Summary: Overview ======== */
+function summaryOverview() {
+  if (!DATA.rec.length) return '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">' + esc(T.noSummary).replace(/\n/g, '<br>') + '</div></div>';
+
+  var totalCost = 0, fuelCost = 0, maintCost = 0, otherCost = 0;
+  DATA.rec.forEach(function (r) {
+    var c = r.cost || 0; totalCost += c;
+    if (r.cat === 'fuel') fuelCost += c;
+    else if (r.cat === 'maint') maintCost += c;
+    else otherCost += c
+  });
+  var dist = Math.max(1, DATA.odo.v - (DATA.vh.io || 0));
+
+  var h = '<div class="card"><div class="card-title">💰 費用の内訳</div>';
+  h += detailRow('合計', '<b style="font-size:16px;color:var(--wood3)">' + yen(totalCost) + '</b>');
+  h += detailRow('1kmあたり', yen(Math.round(totalCost / dist * 10) / 10));
+  h += detailRow('走行距離', km(dist));
+
+  var mx = Math.max(fuelCost, maintCost, otherCost, 1);
+  h += '<div class="bar-chart" style="margin-top:12px">';
+  if (fuelCost > 0) h += '<div class="bar-row"><span class="bar-label">⛽ ' + T.fuel + '</span><div class="bar-track"><div class="bar-fill c-fuel" style="width:' + (fuelCost / mx * 100) + '%"></div></div><span class="bar-value">' + yen(fuelCost) + '</span></div>';
+  if (maintCost > 0) h += '<div class="bar-row"><span class="bar-label">🔧 ' + T.maint + '</span><div class="bar-track"><div class="bar-fill c-maint" style="width:' + (maintCost / mx * 100) + '%"></div></div><span class="bar-value">' + yen(maintCost) + '</span></div>';
+  if (otherCost > 0) h += '<div class="bar-row"><span class="bar-label">🧾 ' + T.other + '</span><div class="bar-track"><div class="bar-fill c-other" style="width:' + (otherCost / mx * 100) + '%"></div></div><span class="bar-value">' + yen(otherCost) + '</span></div>';
+  h += '</div></div>';
+  return h
+}
+
+/* ======== Summary: Fuel ======== */
+function summaryFuel() {
+  var fuelRecs = DATA.rec.filter(function (r) { return r.cat === 'fuel' });
+  if (fuelRecs.length < 2) return '<div class="empty-state"><div class="empty-icon">⛽</div><div class="empty-text">' + esc(T.noFuel).replace(/\n/g, '<br>') + '</div></div>';
+
+  var feData = getAllFE();
+  if (!feData.length) return '<div class="empty-state"><div class="empty-icon">⛽</div><div class="empty-text">' + esc(T.noFuelFull) + '</div></div>';
+
+  var avg = (feData.reduce(function (s, f) { return s + f.fe }, 0) / feData.length).toFixed(1);
+  var best = Math.max.apply(null, feData.map(function (f) { return f.fe })).toFixed(1);
+  var worst = Math.min.apply(null, feData.map(function (f) { return f.fe })).toFixed(1);
+  var totalL = fuelRecs.reduce(function (s, r) { return s + (r.lit || 0) }, 0);
+  var totalCost = fuelRecs.reduce(function (s, r) { return s + (r.cost || 0) }, 0);
+
+  var h = '<div class="card"><div class="card-title">⛽ 燃費サマリー</div>';
+  h += detailRow('平均燃費', '<b style="font-size:18px;color:var(--mint)">' + avg + ' km/L</b>');
+  h += detailRow('最高 / 最低', best + ' / ' + worst + ' km/L');
+  h += detailRow('総給油量', totalL.toFixed(1) + ' L（' + fuelRecs.length + '回）');
+  h += detailRow('総給油額', yen(totalCost));
+  if (totalCost > 0 && totalL > 0) h += detailRow('平均単価', yen(Math.round(totalCost / totalL)) + '/L');
+  h += '</div>';
+
+  if (feData.length >= 2) {
+    var recent = feData.slice(-15);
+    var lineData = recent.map(function (f) {
+      return { label: f.date.substr(5).replace('-', '/'), v: f.fe }
+    });
+    h += '<div class="card"><div class="card-title">📈 燃費推移（直近' + recent.length + '回）</div>';
+    h += lineChartSVG(lineData, '#5a9e64', +avg, 0);
+    h += feTrendNote(feData, +avg);
+    h += '</div>'
+  }
+
+  var priceRecs = fuelRecs.filter(function (r) { return r.cost && r.lit }).slice(-12);
+  if (priceRecs.length >= 2) {
+    var prices = priceRecs.map(function (r) { return { d: r.date, p: r.cost / r.lit } });
+    var mxP = Math.max.apply(null, prices.map(function (p) { return p.p }));
+    var mnP = Math.min.apply(null, prices.map(function (p) { return p.p }));
+    h += '<div class="card"><div class="card-title">💲 ガソリン単価推移</div><div style="margin-bottom:22px"><div class="mini-chart">';
+    prices.forEach(function (p) {
+      var hp = Math.max(10, ((p.p - mnP + 2) / (mxP - mnP + 8)) * 100);
+      var label = p.d.substr(5).replace('-', '/');
+      h += '<div class="mini-bar" style="height:' + hp + '%;background:var(--latte)"><span class="mini-val">' + p.p.toFixed(0) + '</span><span class="mini-label">' + label + '</span></div>'
+    });
+    h += '</div></div></div>'
+  }
+  return h
+}
+
+/* ======== Summary: Monthly ======== */
+function summaryMonthly() {
+  if (!DATA.rec.length) return '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">' + esc(T.noSummary).replace(/\n/g, '<br>') + '</div></div>';
+
+  var byMonth = {};
+  DATA.rec.forEach(function (r) {
+    var m = r.date.substr(0, 7);
+    if (!byMonth[m]) byMonth[m] = { fuel: 0, maint: 0, other: 0, total: 0 };
+    var c = r.cost || 0;
+    byMonth[m][r.cat] = (byMonth[m][r.cat] || 0) + c;
+    byMonth[m].total += c
+  });
+
+  var months = Object.keys(byMonth).sort().reverse();
+  if (!months.length) return '';
+
+  var recent = months.slice(0, 12).reverse();
+  var mxTotal = Math.max.apply(null, recent.map(function (m) { return byMonth[m].total }));
+
+  var h = '';
+
+  var md = monthlyDistance();
+  if (md.length >= 2) {
+    var mdRecent = md.slice(-12);
+    var mxD = Math.max.apply(null, mdRecent.map(function (x) { return x.d }));
+    var avgD = Math.round(md.reduce(function (s, x) { return s + x.d }, 0) / md.length);
+    h += '<div class="card"><div class="card-title">🛣️ 月間走行距離</div>';
+    h += '<div style="margin-bottom:22px"><div class="mini-chart">';
+    mdRecent.forEach(function (x) {
+      var hp = mxD > 0 ? Math.max(10, (x.d / mxD) * 100) : 10;
+      h += '<div class="mini-bar" style="height:' + hp + '%;background:var(--sky)"><span class="mini-val">' + shortNum(x.d) + '</span><span class="mini-label">' + parseInt(x.m.substr(5)) + '月</span></div>'
+    });
+    h += '</div></div>';
+    h += detailRow('月平均', km(avgD));
+    h += detailRow('年間ペース', '約 ' + km(avgD * 12));
+    h += '</div>'
+  }
+
+  if (recent.length >= 2) {
+    h += '<div class="card"><div class="card-title">📊 月別支出推移</div><div style="margin-bottom:22px"><div class="mini-chart">';
+    recent.forEach(function (m) {
+      var v = byMonth[m].total;
+      var hp = mxTotal > 0 ? Math.max(10, (v / mxTotal) * 100) : 10;
+      h += '<div class="mini-bar" style="height:' + hp + '%;background:var(--wood3)"><span class="mini-val">' + shortNum(v) + '</span><span class="mini-label">' + parseInt(m.substr(5)) + '月</span></div>'
+    });
+    h += '</div></div></div>'
+  }
+
+  months.forEach(function (m) {
+    var d = byMonth[m], p = m.split('-');
+    h += '<div class="card"><div class="card-title">' + p[0] + '年' + parseInt(p[1]) + '月</div>';
+    h += detailRow('合計', '<b style="color:var(--wood3)">' + yen(d.total) + '</b>');
+    if (d.fuel > 0) h += detailRow('⛽ ' + T.fuel, yen(d.fuel));
+    if (d.maint > 0) h += detailRow('🔧 ' + T.maint, yen(d.maint));
+    if (d.other > 0) h += detailRow('🧾 ' + T.other, yen(d.other));
+    h += '</div>'
+  });
+  return h
+}
+
+/* ======== Summary: Yearly ======== */
+function summaryYearly() {
+  if (!DATA.rec.length) return '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">' + esc(T.noSummary).replace(/\n/g, '<br>') + '</div></div>';
+
+  var years = {};
+  DATA.rec.forEach(function (r) {
+    var y = r.date.substr(0, 4);
+    if (!years[y]) years[y] = { fuel: 0, maint: 0, other: 0, total: 0, lit: 0, fuelCnt: 0, maintCnt: 0, maxOdo: 0 };
+    var c = r.cost || 0;
+    years[y][r.cat] = (years[y][r.cat] || 0) + c;
+    years[y].total += c;
+    if (r.cat === 'fuel' && r.lit) { years[y].lit += r.lit; years[y].fuelCnt++ }
+    if (r.cat === 'maint') years[y].maintCnt++;
+    if (r.odo && r.odo > years[y].maxOdo) years[y].maxOdo = r.odo
+  });
+  if (DATA.odo.v && DATA.odo.u) {
+    var cy = DATA.odo.u.substr(0, 4);
+    if (years[cy] && DATA.odo.v > years[cy].maxOdo) years[cy].maxOdo = DATA.odo.v
+  }
+
+  var asc = Object.keys(years).sort(), prev = DATA.vh.io || 0, distMap = {};
+  asc.forEach(function (y) {
+    if (years[y].maxOdo > 0) { distMap[y] = Math.max(0, years[y].maxOdo - prev); prev = years[y].maxOdo }
+  });
+
+  var feAll = getAllFE();
+  var h = '';
+  asc.slice().reverse().forEach(function (y) {
+    var d = years[y], dist = distMap[y] || 0;
+    var feY = feAll.filter(function (f) { return f.date.substr(0, 4) === y });
+    var feAvg = feY.length ? (feY.reduce(function (s, f) { return s + f.fe }, 0) / feY.length).toFixed(1) : null;
+
+    h += '<div class="card"><div class="card-title">📅 ' + y + '年のまとめ</div>';
+    h += detailRow('合計費用', '<b style="font-size:16px;color:var(--wood3)">' + yen(d.total) + '</b>');
+    if (dist > 0) h += detailRow('走行距離', km(dist));
+    if (dist > 0 && d.total > 0) h += detailRow('1kmあたり', yen(Math.round(d.total / dist * 10) / 10));
+    if (feAvg) h += detailRow('平均燃費', '<b style="color:var(--mint)">' + feAvg + ' km/L</b>');
+    if (d.lit > 0) {
+      h += detailRow('給油', d.lit.toFixed(1) + ' L（' + d.fuelCnt + '回）');
+      if (d.fuel > 0) h += detailRow('平均単価', yen(Math.round(d.fuel / d.lit)) + '/L')
+    }
+    if (d.fuel > 0) h += detailRow('⛽ ' + T.fuel, yen(d.fuel));
+    if (d.maint > 0) h += detailRow('🔧 ' + T.maint, yen(d.maint) + '（' + d.maintCnt + '回）');
+    if (d.other > 0) h += detailRow('🧾 ' + T.other, yen(d.other));
+    h += '</div>'
+  });
+  return h
+}
+
+/* ======== Calc helpers ======== */
+/* SVG折れ線グラフ: data=[{label,v}], avgLine=平均線(任意) */
+function lineChartSVG(data, color, avgLine, decimals) {
+  if (data.length < 2) return '';
+  var W = 320, H = 150, L = 36, R = 12, T = 16, B = 22;
+  var vals = data.map(function (d) { return d.v });
+  var mnV = Math.min.apply(null, vals), mxV = Math.max.apply(null, vals);
+  var lo = avgLine != null ? Math.min(mnV, avgLine) : mnV;
+  var hi = avgLine != null ? Math.max(mxV, avgLine) : mxV;
+  var pad = (hi - lo) * 0.18 || 1; lo -= pad; hi += pad;
+  function xs(i) { return L + (W - L - R) * i / (data.length - 1) }
+  function ys(v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)) }
+  var dec = decimals == null ? 0 : decimals;
+
+  var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
+  [mnV, (mnV + mxV) / 2, mxV].forEach(function (v) {
+    var y = ys(v).toFixed(1);
+    h += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="rgba(212,165,116,0.35)" stroke-width="1"/>';
+    h += '<text x="' + (L - 4) + '" y="' + (+y + 3) + '" font-size="9" fill="#a08060" text-anchor="end">' + v.toFixed(dec) + '</text>'
+  });
+  if (avgLine != null) {
+    var ay = ys(avgLine).toFixed(1);
+    h += '<line x1="' + L + '" y1="' + ay + '" x2="' + (W - R) + '" y2="' + ay + '" stroke="#a0522d" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.7"/>';
+    h += '<text x="' + (W - R) + '" y="' + (+ay - 4) + '" font-size="9" fill="#a0522d" text-anchor="end">平均 ' + avgLine.toFixed(1) + '</text>'
+  }
+  var pts = data.map(function (d, i) { return xs(i).toFixed(1) + ',' + ys(d.v).toFixed(1) }).join(' ');
+  h += '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  data.forEach(function (d, i) {
+    h += '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(d.v).toFixed(1) + '" r="' + (i === data.length - 1 ? 4 : 2.5) + '" fill="' + color + '"/>'
+  });
+  var lastX = xs(data.length - 1), lastY = ys(vals[vals.length - 1]);
+  h += '<text x="' + Math.min(lastX, W - R - 2) + '" y="' + Math.max(10, lastY - 8) + '" font-size="11" font-weight="700" fill="' + color + '" text-anchor="end">' + vals[vals.length - 1].toFixed(1) + '</text>';
+  [0, Math.floor((data.length - 1) / 2), data.length - 1].forEach(function (i, idx) {
+    var anchor = idx === 0 ? 'start' : idx === 1 ? 'middle' : 'end';
+    h += '<text x="' + xs(i).toFixed(1) + '" y="' + (H - 8) + '" font-size="9" fill="#a08060" text-anchor="' + anchor + '">' + esc(data[i].label) + '</text>'
+  });
+  h += '</svg>';
+  return h
+}
+
+/* 月ごとの走行距離（各月の最大odoの差分） */
+function monthlyDistance() {
+  var byM = {};
+  DATA.rec.forEach(function (r) {
+    if (!r.odo) return;
+    var m = r.date.substr(0, 7);
+    if (!byM[m] || r.odo > byM[m]) byM[m] = r.odo
+  });
+  if (DATA.odo.v && DATA.odo.u) {
+    var cm = DATA.odo.u.substr(0, 7);
+    if (!byM[cm] || DATA.odo.v > byM[cm]) byM[cm] = DATA.odo.v
+  }
+  var months = Object.keys(byM).sort(), out = [], prev = DATA.vh.io || 0;
+  months.forEach(function (m) {
+    var d = byM[m] - prev;
+    if (d >= 0) out.push({ m: m, d: d });
+    prev = byM[m]
+  });
+  return out
+}
+
+/* 燃費の傾向コメント（直近3回 vs 全期間平均） */
+function feTrendNote(feData, avg) {
+  if (feData.length < 6) return '';
+  var r3 = feData.slice(-3);
+  var rAvg = r3.reduce(function (s, f) { return s + f.fe }, 0) / r3.length;
+  var ratio = rAvg / avg;
+  if (ratio <= 0.93) {
+    return '<div class="trend-note tn-warn">⚠️ 直近の燃費（' + rAvg.toFixed(1) + ' km/L）が平均より' + Math.round((1 - ratio) * 100) + '%低めです。タイヤ空気圧・プラグ・エアフィルターの確認どきかもしれません。</div>'
+  }
+  if (ratio >= 1.05) {
+    return '<div class="trend-note tn-good">😊 直近の燃費（' + rAvg.toFixed(1) + ' km/L）は平均より好調です。</div>'
+  }
+  return ''
+}
+
+function getAllFE() {
+  var fuelRecs = DATA.rec.filter(function (r) { return r.cat === 'fuel' && r.odo && r.lit });
+  var results = [], lastFull = null, accumL = 0;
+  fuelRecs.forEach(function (f) {
+    if (f.ft) {
+      if (lastFull) {
+        var dist = f.odo - lastFull.odo, totalL = accumL + f.lit;
+        if (dist > 0 && totalL > 0) {
+          var fe = dist / totalL;
+          if (fe >= 10 && fe <= 120) results.push({ date: f.date, fe: fe })
+        }
+      }
+      lastFull = f; accumL = 0
+    } else { accumL += f.lit }
+  });
+  return results
+}
+function getAvgFE() {
+  var f = getAllFE();
+  return f.length ? (f.reduce(function (s, x) { return s + x.fe }, 0) / f.length).toFixed(1) : null
+}
+
+/* ======== Settings ======== */
+function renderSettings() {
+  var v = DATA.vh, days = daySince(v.ad), dist = DATA.odo.v - (v.io || 0);
+  $('vehicleInfo').innerHTML =
+    detailRow('車種', 'Honda LEAD 125') +
+    detailRow('型式', '2BJ-' + (v.m || 'JF45')) +
+    detailRow('年式', v.y + '年') +
+    detailRow('記録開始日', v.ad || '未設定') +
+    detailRow('初期走行距離', km(v.io || 0)) +
+    detailRow('現在走行距離', km(DATA.odo.v)) +
+    detailRow('記録期間', days + '日（走行 ' + km(dist) + '）');
+
+  renderMintSettings();
+
+  var lastBk = localStorage.getItem('lk3_bk');
+  var note = $('backupNote');
+  if (!lastBk) {
+    note.innerHTML = 'まだバックアップがありません<br>定期的にJSONの書き出しをおすすめします'
+  } else {
+    var bkDays = daySince(lastBk);
+    note.innerHTML = bkDays > 30
+      ? '前回バックアップ: ' + lastBk + '（' + bkDays + '日前）<br>そろそろバックアップしましょう'
+      : '前回バックアップ: ' + lastBk
+  }
+}
+
+/* ======== Export / Import ======== */
+function exportJSON() {
+  downloadFile('leadkeeper_' + todayStr() + '.json', JSON.stringify(DATA, null, 2), 'application/json');
+  localStorage.setItem('lk3_bk', todayStr());
+  showToast(T.msgExportJSON); renderSettings()
+}
+
+function exportCSV() {
+  var bom = '\uFEFF';
+  var csv = bom + 'date,category,cost,odometer,liters,fullTank,place,tag,maintItems,memo\n';
+  DATA.rec.forEach(function (r) {
+    var catName = (CAT[r.cat] || {}).name || r.cat;
+    var tagName = '';
+    if (r.tag) { var t = findOtherTag(r.tag); tagName = t ? t.name : r.tag }
+    var miNames = '';
+    if (r.mi) { miNames = r.mi.map(function (id) { var m = findMaintItem(id); return m ? m.name : id }).join('/') }
+    csv += r.date + ',' + catName + ',' + (r.cost != null ? r.cost : '') + ',' + (r.odo || '') + ',' + (r.lit || '') + ',' + (r.ft ? T.fullTank : '') + ',"' + (r.place || '').replace(/"/g, '""') + '","' + tagName.replace(/"/g, '""') + '","' + miNames.replace(/"/g, '""') + '","' + (r.memo || '').replace(/"/g, '""') + '"\n'
+  });
+  downloadFile('leadkeeper_' + todayStr() + '.csv', csv, 'text/csv');
+  localStorage.setItem('lk3_bk', todayStr());
+  showToast(T.msgExportCSV); renderSettings()
+}
+
+function importJSON(e) {
+  var file = e.target.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    try {
+      var d = JSON.parse(ev.target.result);
+      if (d.vehicle && !d.vh) { importV1(d); renderAll(); showToast(T.msgImported); return }
+      if (!d.vh || !d.vh.y) throw new Error('invalid');
+      if (!Array.isArray(d.rec)) d.rec = [];
+      if (!d.odo) d.odo = { v: 0, u: '' };
+      showConfirm('データの読み込み', '現在のデータを上書きします。よろしいですか？', function () {
+        DATA = d; ensureShape(); migrateV2(); rebuildOdo(); saveData(); renderAll(); showToast(T.msgImported)
+      })
+    } catch (err) { showToast(T.errFileBad, true) }
+  };
+  reader.readAsText(file); e.target.value = ''
+}
+
+function confirmDeleteAll() {
+  showConfirm(T.deleteAllTitle, T.deleteAllText, function () {
+    localStorage.removeItem('lk3'); localStorage.removeItem('lk3_bk');
+    localStorage.removeItem('lk'); localStorage.removeItem('lk_bk');
+    localStorage.removeItem('leadkeeper');
+    location.reload()
+  }, true)
+}
+
+/* ======== Event Binding (一度だけ) ======== */
+function bindGlobalEvents() {
+  // Setup
+  $('setupBtn').addEventListener('click', completeSetup);
+
+  // Header ODO
+  $('odoBtnOpen').addEventListener('click', openOdoModal);
+
+  // Record buttons
+  $('btnFuel').addEventListener('click', function () { openRecordModal('fuel') });
+  $('btnMaint').addEventListener('click', function () { openRecordModal('maint') });
+  $('btnOther').addEventListener('click', function () { openRecordModal('other') });
+
+  // Tabs
+  $('tabRecord').addEventListener('click', function () { switchTab('record') });
+  $('tabSummary').addEventListener('click', function () { switchTab('summary') });
+  $('tabSettings').addEventListener('click', function () { switchTab('settings') });
+
+  // Summary tabs
+  $('stOverview').addEventListener('click', function () { switchSummary('overview') });
+  $('stFuel').addEventListener('click', function () { switchSummary('fuel') });
+  $('stMonthly').addEventListener('click', function () { switchSummary('monthly') });
+  $('stYearly').addEventListener('click', function () { switchSummary('yearly') });
+
+  // Settings
+  $('siExpJSON').addEventListener('click', exportJSON);
+  $('siExpCSV').addEventListener('click', exportCSV);
+  $('siImport').addEventListener('click', function () { $('importFile').click() });
+  $('importFile').addEventListener('change', importJSON);
+  $('siDeleteAll').addEventListener('click', confirmDeleteAll);
+
+  // Confirm dialog
+  $('cfOkBtn').addEventListener('click', handleConfirmOk);
+  $('cfCancelBtn').addEventListener('click', closeConfirm);
+
+  // Modal overlay (close on backdrop click)
+  $('modalOverlay').addEventListener('click', function (e) { if (e.target === this) closeModal() });
+
+  // Escape key
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if ($('confirmOverlay').classList.contains('open')) { closeConfirm(); return }
+      if ($('modalOverlay').classList.contains('open')) { closeModal() }
+    }
+  })
+}
+
+/* ======== Start ======== */
+bindGlobalEvents();
+init();
+</script>
+</body>
+</html>
